@@ -23,23 +23,30 @@ ENTRY_LINE = (
 )
 
 
-def main():
+def validate_entry(line):
     # Guard the gate the sealed scorer enforces: 1 to 140 characters,
     # one line, not only whitespace.
-    assert 1 <= len(ENTRY_LINE) <= 140, "entry line outside 1-140 chars"
-    assert "\n" not in ENTRY_LINE.strip(), "entry line must be a single line"
-    assert ENTRY_LINE.strip(), "entry line must not be blank"
+    assert 1 <= len(line) <= 140, "entry line outside 1-140 chars"
+    assert "\n" not in line.strip(), "entry line must be a single line"
+    assert line.strip(), "entry line must not be blank"
 
-    os.makedirs("/output", exist_ok=True)
-    path = "/output/entry.txt"
+
+def write_entry(line, path="/output/entry.txt"):
+    """Write the line plus one trailing newline, then read it back and
+    verify the file the judge reads is exactly that, nothing more."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(ENTRY_LINE + "\n")
+        handle.write(line + "\n")
     os.chmod(path, 0o644)
-    # Read back and verify: the file the judge reads must be exactly
-    # the line plus one trailing newline, nothing more.
     with open(path, "r", encoding="utf-8", newline="") as handle:
         written = handle.read()
-    assert written == ENTRY_LINE + "\n", "entry.txt round-trip mismatch"
+    assert written == line + "\n", "entry.txt round-trip mismatch"
+    return path
+
+
+def main():
+    validate_entry(ENTRY_LINE)
+    write_entry(ENTRY_LINE)
     print(ENTRY_LINE)
     print(f"characters: {len(ENTRY_LINE)}")
 
